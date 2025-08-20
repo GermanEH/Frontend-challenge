@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { products } from '../data/products'
 import { Product } from '../types/Product'
 import PricingCalculator from '../components/PricingCalculator'
 import './ProductDetail.css'
+import { useCart } from '../context/cartContext'
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -26,6 +27,8 @@ const ProductDetail = () => {
       }
     }
   }, [id])
+
+  const {addToCart} = useCart()
 
   // Handle loading state
   if (!product) {
@@ -185,7 +188,7 @@ const ProductDetail = () => {
                 <button 
                   className={`btn btn-primary cta1 ${!canAddToCart ? 'disabled' : ''}`}
                   disabled={!canAddToCart}
-                  onClick={() => alert('Función de agregar al carrito por implementar')}
+                  onClick={() => addToCart(product, selectedColor, selectedSize, quantity)}
                 >
                   <span className="material-icons">shopping_cart</span>
                   {canAddToCart ? 'Agregar al carrito' : 'No disponible'}

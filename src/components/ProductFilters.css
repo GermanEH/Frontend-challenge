@@ -149,6 +149,17 @@
   padding: 8px 12px;
   background: #f8fafc;
   border-radius: 6px;
+  border:none
+}
+
+.supplier-item:hover {
+  background: #e2e8f0;
+}
+
+.supplier-item.selected {
+  background: #2563eb;
+  color: white; 
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4); 
 }
 
 .supplier-name {
@@ -161,6 +172,36 @@
   padding: 2px 8px;
   border-radius: 10px;
   font-weight: 500;
+}
+
+.price-input {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+}
+
+.price-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 4px rgba(59, 130, 246, 0.3);
+}
+
+.btn-clear-filters {
+  padding: 6px 12px;
+  background: #f87171; /* rojo suave */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.btn-clear-filters:hover {
+  background: #ef4444; /* rojo más intenso */
 }
 
 /* Responsive */

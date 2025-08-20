@@ -8,24 +8,37 @@ import './ProductList.css'
 const ProductList = () => {
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(allProducts)
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedSupplier, setSelectedSupplier] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState('name')
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 100000]);
 
   // Filter and sort products based on criteria
-  const filterProducts = (category: string, search: string, sort: string) => {
+  const filterProducts = (category: string, supplier:string, search: string, sort: string, priceRange: [number,number]) => {
     let filtered = [...allProducts]
-
     // Category filter
     if (category !== 'all') {
       filtered = filtered.filter(product => product.category === category)
     }
+    // Supplier filter
+    if (supplier !== 'all') {
+      filtered = filtered.filter(product => product.supplier === supplier)
+    }
+    if(priceRange) {
+      filtered = filtered.filter(product => {
+        const price = product.basePrice || 0
+        return price >= priceRange[0] && price <= priceRange[1]
+      })
+    }
 
     // Search filter
     if (search) {
-      filtered = filtered.filter(product => 
-        product.name.includes(search) ||
-        product.sku.includes(search)
+        const searchNormalized = search.toLowerCase();
+      filtered = filtered.filter(product => (
+        product.name?.toLowerCase().includes(searchNormalized) ||
+        product.sku?.toLowerCase().includes(searchNormalized)
       )
+      );
     }
 
     // Sorting logic
@@ -34,7 +47,7 @@ const ProductList = () => {
         filtered.sort((a, b) => a.name.localeCompare(b.name))
         break
       case 'price':
-        // Price sorting to implement
+        filtered.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0))
         break
       case 'stock':
         filtered.sort((a, b) => b.stock - a.stock)
@@ -46,19 +59,39 @@ const ProductList = () => {
     setFilteredProducts(filtered)
   }
 
+  const clearFilters = () => {
+    setSelectedCategory('all')
+    setSelectedSupplier('all')
+    setSearchQuery('')
+    setSortBy('default')
+    setPriceRange([0, 100000])
+
+    setFilteredProducts([...allProducts])
+  }
+
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category)
-    filterProducts(category, searchQuery, sortBy)
+    filterProducts(category, selectedSupplier, searchQuery, sortBy, priceRange)
+  }
+
+  const handleSupplierChange = (supplier: string) => {
+    setSelectedSupplier(supplier)
+    filterProducts(selectedCategory,supplier, searchQuery, sortBy, priceRange)
+  }
+
+  const handlePriceRangeChange = (newPriceRange: [number, number]) => {
+    setPriceRange(newPriceRange);
+    filterProducts(selectedCategory, selectedSupplier, searchQuery, sortBy, newPriceRange);
   }
 
   const handleSearchChange = (search: string) => {
     setSearchQuery(search)
-    filterProducts(selectedCategory, search, sortBy)
+    filterProducts(selectedCategory, selectedSupplier, search, sortBy, priceRange)
   }
 
   const handleSortChange = (sort: string) => {
     setSortBy(sort)
-    filterProducts(selectedCategory, searchQuery, sort)
+    filterProducts(selectedCategory, selectedSupplier, searchQuery, sort, priceRange)
   }
 
   return (
@@ -87,12 +120,17 @@ const ProductList = () => {
 
         {/* Filters */}
         <ProductFilters
+          clearFilters={clearFilters}
           selectedCategory={selectedCategory}
+          selectedSupplier={selectedSupplier}
           searchQuery={searchQuery}
           sortBy={sortBy}
           onCategoryChange={handleCategoryChange}
+          onSupplierChange={handleSupplierChange}
           onSearchChange={handleSearchChange}
           onSortChange={handleSortChange}
+          onPriceRangeChange={handlePriceRangeChange}
+          priceRange={priceRange}
         />
 
         {/* Products Grid */}
@@ -107,7 +145,7 @@ const ProductList = () => {
                 onClick={() => {
                   setSearchQuery('')
                   setSelectedCategory('all')
-                  filterProducts('all', '', sortBy)
+                  filterProducts('all', 'all', '', sortBy, priceRange)
                 }}
               >
                 Ver todos los productos

@@ -2,25 +2,42 @@ import { categories, suppliers } from '../data/products'
 import './ProductFilters.css'
 
 interface ProductFiltersProps {
+  priceRange: [number, number]
   selectedCategory: string
+  selectedSupplier: string
   searchQuery: string
   sortBy: string
   onCategoryChange: (category: string) => void
+  onSupplierChange: (supplier: string) => void
   onSearchChange: (search: string) => void
   onSortChange: (sort: string) => void
+  onPriceRangeChange: (range: [number, number]) => void
+  clearFilters: () => void
 }
 
 const ProductFilters = ({
+  priceRange,
   selectedCategory,
+  selectedSupplier,
   searchQuery,
   sortBy,
   onCategoryChange,
+  onSupplierChange,
   onSearchChange,
-  onSortChange
+  onSortChange,
+  onPriceRangeChange,
+  clearFilters
 }: ProductFiltersProps) => {
+
   return (
     <div className="product-filters">
       <div className="filters-card">
+      <button
+        className="btn-clear-filters"
+        onClick={clearFilters}
+      >
+        Limpiar filtros
+      </button>
         {/* Search Bar */}
         <div className="search-section">
           <div className="search-box">
@@ -76,15 +93,43 @@ const ProductFilters = ({
         </div>
 
         {/* Quick Stats - Bug: hardcoded values instead of dynamic */}
-        <div className="filter-section">
+         <div className="filter-section">
           <h3 className="filter-title p1-medium">Proveedores</h3>
           <div className="supplier-list">
             {suppliers.map(supplier => (
-              <div key={supplier.id} className="supplier-item">
+              <button
+                key={supplier.id}
+                className={`supplier-item ${selectedSupplier === supplier.id ? 'active' : ''}`}
+                onClick={() => onSupplierChange(supplier.id)}
+              >
                 <span className="supplier-name l1">{supplier.name}</span>
-                <span className="supplier-count l1">{supplier.products}</span>
-              </div>
+                <span className="supplier-count l1">({supplier.products})</span>
+              </button>
             ))}
+          </div>
+        </div>
+
+        <div className="filter-section">
+          <h3 className="filter-title p1-medium">Rango de Precio</h3>
+          <div className="price-filter">
+            <input
+              type="number"
+              className="price-input"
+              placeholder="Precio mínimo"
+              value={priceRange[0]}
+              onChange={(e) =>
+                onPriceRangeChange([parseInt(e.target.value) || 0, priceRange[1]])
+              }
+            />
+            <input
+              type="number"
+              className="price-input"
+              placeholder="Precio máximo"
+              value={priceRange[1]}
+              onChange={(e) =>
+                onPriceRangeChange([priceRange[0], parseInt(e.target.value) || 100000])
+              }
+            />
           </div>
         </div>
       </div>

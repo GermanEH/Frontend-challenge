@@ -6,25 +6,26 @@ interface PricingCalculatorProps {
   product: Product
 }
 
+const MAX_QUANTITY = 10000;
+
 const PricingCalculator = ({ product }: PricingCalculatorProps) => {
   const [quantity, setQuantity] = useState<number>(1)
   const [selectedBreak, setSelectedBreak] = useState<number>(0)
 
   // Calculate best pricing for quantity
   const calculatePrice = (qty: number) => {
+
     if (!product.priceBreaks || product.priceBreaks.length === 0) {
       return product.basePrice * qty
     }
 
-    // Find applicable price break
-    let applicableBreak = product.priceBreaks[0]
-    for (let i = 0; i < product.priceBreaks.length; i++) {
-      if (qty >= product.priceBreaks[i].minQty) {
-        applicableBreak = product.priceBreaks[i]
-      }
-    }
+    const applicableBreaks = product.priceBreaks.filter(pb => qty >= pb.minQty)
 
-    return applicableBreak.price * qty
+    const bestBreak = applicableBreaks.reduce((prev, curr) => {
+      return curr.price < prev.price ? curr : prev
+    }, applicableBreaks[0]!)
+
+    return bestBreak.price * qty
   }
 
   // Calculate discount amount
@@ -65,7 +66,10 @@ const PricingCalculator = ({ product }: PricingCalculatorProps) => {
             <input
               type="number"
               value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+              onChange={(e) => {
+                const value = parseInt(e.target.value) || 1;
+                setQuantity(Math.min(Math.max(1, value), MAX_QUANTITY));
+              }}
               className="quantity-input p1"
               min="1"
               max="10000"
@@ -73,7 +77,9 @@ const PricingCalculator = ({ product }: PricingCalculatorProps) => {
             <span className="quantity-unit l1">unidades</span>
           </div>
         </div>
-
+        {quantity === MAX_QUANTITY && (
+          <p className="warning-text">Cantidad máxima alcanzada ({MAX_QUANTITY})</p>
+        )}
         {/* Price Breaks */}
         {product.priceBreaks && product.priceBreaks.length > 0 && (
           <div className="price-breaks-section">
